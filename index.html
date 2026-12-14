@@ -139,7 +139,8 @@
   .block .tt{font-family:var(--mono);font-size:12px;color:var(--text);flex-shrink:0}
   .block .t{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0}
   .block .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-  .block .sv{font-size:11px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .block .sv{font-size:11px;line-height:1.2;color:var(--muted2);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;word-break:break-word}
+  .block.tall .sv{-webkit-line-clamp:2}
 
   /* Sheets & toast */
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
@@ -304,15 +305,13 @@
 // >>> Substitui pelos valores da app Web no Firebase (Project settings → General → Your apps → Web)
 //     e a chave VAPID em Cloud Messaging → Web Push certificates → "Key pair".
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDVzqfJ8HnrGW8tguzZhuLX7ngNes9ieVY",
-  authDomain: "barbearia-capitao.firebaseapp.com",
-  projectId: "barbearia-capitao",
-  storageBucket: "barbearia-capitao.firebasestorage.app",
-  messagingSenderId: "908910252457",
-  appId: "1:908910252457:web:64bb8e2c5d3836cc81b4b8",
-  measurementId: "G-7J316DF3BD"
+  apiKey: "FIREBASE_API_KEY",
+  authDomain: "FIREBASE_PROJECT_ID.firebaseapp.com",
+  projectId: "FIREBASE_PROJECT_ID",
+  messagingSenderId: "FIREBASE_SENDER_ID",
+  appId: "FIREBASE_APP_ID",
 };
-const VAPID_KEY = "BELjMUcHKTzJr16EU2UX33dxOXnl8k3NlFR0TKjLt6AHBQPET5WdNRquXsbjgxXdWEDCBCbp3WkNGOFKVANtGDY";
+const VAPID_KEY = "FIREBASE_VAPID_KEY";
 
 window.fcm = { ready: false, supported: false };
 try {
@@ -377,6 +376,10 @@ const THEMES = [
   {id:'paper', name:'Papel & Tinta', bg:'#F7F5F0', surface:'#FFFFFF', surface2:'#ECE8DE', border:'#D6D0C2', accent:'#2B4C7E', accentLight:'#3E63A0', text:'#1C1C1C', text2:'#6E6A60', text3:'#A8A498', btnFg:'#FFFFFF', light:true},
   {id:'ember', name:'Brasa', bg:'#0F0B0B', surface:'#181010', surface2:'#221616', border:'#2E1C1C', accent:'#E85D26', accentLight:'#F27A48', text:'#F6ECE8', text2:'#8A6058', text3:'#452C28', btnFg:'#0F0B0B', light:false},
   {id:'moss', name:'Musgo', bg:'#0D1410', surface:'#132018', surface2:'#1A2A20', border:'#22362A', accent:'#7FC48A', accentLight:'#9AD8A4', text:'#E8F2EA', text2:'#5A8A66', text3:'#2E4A36', btnFg:'#0D1410', light:false},
+  // clubes: cor do clube sobre branco
+  {id:'azulbranco',     name:'Azul e Branco',     bg:'#F3F7FC', surface:'#FFFFFF', surface2:'#E3EDF9', border:'#BFD3EC', accent:'#0B4EA2', accentLight:'#2B6CC4', text:'#0B2545', text2:'#4A6A90', text3:'#93ABC8', btnFg:'#FFFFFF', light:true},
+  {id:'verdebranco',    name:'Verde e Branco',    bg:'#F2F8F3', surface:'#FFFFFF', surface2:'#E0F0E3', border:'#B9DCC0', accent:'#0E7A3B', accentLight:'#2E9A5A', text:'#0C2E18', text2:'#4A7A5A', text3:'#8FB89C', btnFg:'#FFFFFF', light:true},
+  {id:'vermelhobranco', name:'Vermelho e Branco', bg:'#FCF3F3', surface:'#FFFFFF', surface2:'#F8E0E0', border:'#EBBABA', accent:'#C8102E', accentLight:'#E0304A', text:'#3A0C12', text2:'#8A4A52', text3:'#C09098', btnFg:'#FFFFFF', light:true},
 ];
 const themeById = id => THEMES.find(t => t.id === id) || THEMES[0];
 function applyTheme(id){
@@ -1186,7 +1189,7 @@ function renderAgenda(body){
     sorted.forEach(x => { if (cluster.length && startOf(x) >= clusterEnd) flush(); cluster.push(x); clusterEnd = Math.max(clusterEnd, endOf(x)); }); flush();
     const blocks = dayB.map(b => { const dur = b.duration || svcDur(b.service), h = Math.max(22, dur*PX_PER_MIN); const L = layout.get(b.id) || { col: 0, cols: 1 }; const wPct = 100 / L.cols, leftPct = wPct * L.col;
       const nowM = new Date(), isPast = b.date < todayISO() || (b.date === todayISO() && (timeToMin(b.time) + dur) <= nowM.getHours()*60 + nowM.getMinutes());
-      return `<div class="block ${b.status} ${L.cols > 1 ? 'narrow' : ''} ${isPast ? 'past' : ''}" data-id="${b.id}" style="top:${(timeToMin(b.time)-gs)*PX_PER_MIN}px;height:${h}px;${L.cols > 1 ? `left:calc(var(--bl,56px) + (100% - var(--bl,56px)) * ${leftPct/100} + ${L.col ? 3 : 0}px);width:calc((100% - var(--bl,56px)) * ${wPct/100} - ${L.col ? 3 : 0}px);right:auto;` : ''}"><div class="ln"><span class="tt">${b.time}</span><span class="nm">${esc(b.name)}</span><span class="t">${dur}min</span></div>${h > 60 ? `<div class="sv">${esc(svcLabel(b.service))}</div>` : ''}</div>`; }).join('');
+      return `<div class="block ${b.status} ${L.cols > 1 ? 'narrow' : ''} ${isPast ? 'past' : ''} ${h >= 48 ? 'tall' : ''}" data-id="${b.id}" style="top:${(timeToMin(b.time)-gs)*PX_PER_MIN}px;height:${h}px;${L.cols > 1 ? `left:calc(var(--bl,56px) + (100% - var(--bl,56px)) * ${leftPct/100} + ${L.col ? 3 : 0}px);width:calc((100% - var(--bl,56px)) * ${wPct/100} - ${L.col ? 3 : 0}px);right:auto;` : ''}"><div class="ln"><span class="tt">${b.time}</span><span class="nm">${esc(b.name)}</span><span class="t">${dur}min</span></div>${h >= 34 ? `<div class="sv">${esc(svcLabel(b.service))}</div>` : ''}</div>`; }).join('');
     grid = `<div class="grid" id="grid" style="height:${totalH}px">${lines}${lunch}${after}${blocks}${now}</div>`;
   }
 
